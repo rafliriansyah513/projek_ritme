@@ -1,0 +1,8 @@
+<?php
+namespace App\Http\Controllers;
+use App\Models\DigitalUsageLog; use App\Services\MetricsService; use Illuminate\Http\Request; use Illuminate\Support\Facades\Auth; use Carbon\Carbon;
+class DigitalUsageController extends Controller {
+ public function index(Request $r){$date=Carbon::parse($r->query('date',today()->toDateString()))->toDateString();$rows=DigitalUsageLog::where('user_id',Auth::id())->orderByDesc('usage_date')->orderByDesc('usage_id')->get();$today=$rows->filter(fn($x)=>$x->usage_date->toDateString()===$date);return view('modules.digital',['date'=>$date,'rows'=>$rows,'total'=>$today->sum('duration_minutes'),'productive'=>$today->where('usage_category','productivity')->sum('duration_minutes'),'distraction'=>$today->whereIn('usage_category',['social_media','entertainment'])->sum('duration_minutes')]);}
+ public function store(Request $r,MetricsService $m){$d=$r->validate(['application_name'=>'required|string|max:100','usage_category'=>'required|in:productivity,social_media,entertainment,communication,other','usage_date'=>'required|date','duration_minutes'=>'required|integer|min:0']);$d['user_id']=Auth::id();DigitalUsageLog::create($d);$m->syncDailyMetrics(Auth::id(),$d['usage_date']);return redirect()->route('digital.index',['date'=>$d['usage_date']])->with('status','Log penggunaan tersimpan dan dashboard diperbarui.');}
+ public function destroy(int $usage_id,MetricsService $m){$x=DigitalUsageLog::where('user_id',Auth::id())->where('usage_id',$usage_id)->firstOrFail();$date=$x->usage_date->toDateString();$x->delete();$m->syncDailyMetrics(Auth::id(),$date);return redirect()->route('digital.index',['date'=>$date])->with('status','Log dihapus.');}
+}
