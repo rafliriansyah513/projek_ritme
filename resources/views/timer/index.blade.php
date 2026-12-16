@@ -147,7 +147,7 @@
                         <div class="w-full h-2 rounded-full bg-[#181B28] border border-[#252A3D] overflow-hidden">
                             <div
                                 class="h-full rounded-full transition-all duration-300"
-                                :class="mode === 'focus' ? 'bg-gradient-to-r from-[#8B5CF6] to-[#06B6D4]' : 'bg-[#06B6D4]'"
+                                :class="mode === 'focus' ? 'bg-linear-to-r from-[#8B5CF6] to-[#06B6D4]' : 'bg-[#06B6D4]'"
                                 :style="'width: ' + progressPercent + '%'"
                             ></div>
                         </div>
@@ -166,7 +166,7 @@
                                 type="button"
                                 @click="startSession()"
                                 :disabled="loading"
-                                class="rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#06B6D4] px-8 py-3 text-sm font-semibold text-white shadow-lg shadow-[#8B5CF6]/20 hover:opacity-95 transition disabled:opacity-50 cursor-pointer"
+                                class="rounded-xl bg-linear-to-r from-[#8B5CF6] to-[#06B6D4] px-8 py-3 text-sm font-semibold text-white shadow-lg shadow-[#8B5CF6]/20 hover:opacity-95 transition disabled:opacity-50 cursor-pointer"
                             >
                                 Mulai Sesi
                             </button>
@@ -197,7 +197,7 @@
                         <template x-if="sessionId !== null">
                             <button
                                 type="button"
-                                @click="openFinishModal()"
+                                @click="finishSession()"
                                 :disabled="loading"
                                 class="rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 px-6 py-3 text-sm font-semibold text-emerald-300 transition cursor-pointer"
                             >
@@ -207,52 +207,6 @@
                     </div>
                 </div>
 
-                <!-- Finish Session Panel -->
-                <div x-show="finishOpen" x-transition class="rounded-2xl bg-[#0F111A] border border-[#8B5CF6]/40 p-5 space-y-4" style="display: none;">
-                    <div class="flex items-center justify-between">
-                        <h3 class="font-display text-sm font-semibold text-white">Selesaikan &amp; Evaluasi Sesi</h3>
-                        <button type="button" @click="finishOpen = false" class="text-xs text-slate-400 hover:text-white cursor-pointer">Tutup</button>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-medium text-slate-300 mb-1">Durasi Tercatat (menit)</label>
-                            <input type="number" min="1" max="600" x-model.number="finishForm.duration_minutes"
-                                class="w-full rounded-xl bg-[#181B28] border border-[#252A3D] px-3.5 py-2 text-sm text-white">
-                        </div>
-
-                        <div x-show="mode === 'focus'">
-                            <label class="block text-xs font-medium text-slate-300 mb-1">Rating Fokus (1&ndash;5)</label>
-                            <div class="flex items-center gap-2 pt-0.5">
-                                <template x-for="n in [1,2,3,4,5]" :key="n">
-                                    <button
-                                        type="button"
-                                        @click="finishForm.focus_rating = n"
-                                        :class="finishForm.focus_rating >= n ? 'bg-[#8B5CF6] text-white border-[#8B5CF6]' : 'bg-[#181B28] text-slate-400 border-[#252A3D]'"
-                                        class="w-9 h-9 rounded-xl border text-xs font-bold transition cursor-pointer"
-                                        x-text="n"
-                                    ></button>
-                                </template>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">Catatan Sesi (Opsional)</label>
-                        <textarea rows="2" x-model="finishForm.notes" placeholder="Apa yang berhasil diselesaikan pada sesi ini?"
-                            class="w-full rounded-xl bg-[#181B28] border border-[#252A3D] px-3.5 py-2 text-sm text-white placeholder-slate-500"></textarea>
-                    </div>
-
-                    <div class="flex justify-end gap-2">
-                        <button type="button" @click="finishOpen = false" class="rounded-xl bg-[#181B28] border border-[#252A3D] px-4 py-2 text-xs text-slate-300 cursor-pointer">
-                            Kembali
-                        </button>
-                        <button type="button" @click="finishSession()" :disabled="loading"
-                            class="rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#06B6D4] px-5 py-2 text-xs font-semibold text-white cursor-pointer">
-                            Simpan Sesi &amp; Sync Metrik
-                        </button>
-                    </div>
-                </div>
             </section>
 
             <!-- Quick Distraction Logger -->
@@ -344,7 +298,7 @@
                     </div>
                 </div>
 
-                <div class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
+                <div class="space-y-2.5 max-h-95 overflow-y-auto pr-1">
                     @forelse ($sessions as $s)
                         <div class="rounded-xl bg-[#0F111A] border border-[#252A3D] p-3.5 space-y-2">
                             <div class="flex items-center justify-between gap-2">
@@ -408,7 +362,7 @@
                     </span>
                 </div>
 
-                <div class="space-y-2.5 max-h-[300px] overflow-y-auto pr-1">
+                <div class="space-y-2.5 max-h-75 overflow-y-auto pr-1">
                     @forelse ($distractions as $d)
                         <div class="rounded-xl bg-[#0F111A] border border-[#252A3D] p-3.5 space-y-1">
                             <div class="flex items-center justify-between gap-2 text-xs">
@@ -461,12 +415,6 @@ function ritmeTimer(config) {
         loading: false,
         errorMsg: '',
         infoMsg: '',
-        finishOpen: false,
-        finishForm: {
-            duration_minutes: 1,
-            focus_rating: 4,
-            notes: ''
-        },
         distractionForm: {
             distraction_type: 'notification',
             description: ''
@@ -646,26 +594,24 @@ function ritmeTimer(config) {
             }
         },
 
-        openFinishModal() {
-            this.finishForm.duration_minutes = Math.max(1, Math.round(this.elapsedSeconds / 60) || 1);
-            this.finishOpen = true;
-        },
-
         async finishSession() {
             if (!this.sessionId) return;
+            const wasRunning = this.status === 'running';
+            const recordedMinutes = Math.max(1, Math.ceil(this.elapsedSeconds / 60));
+            this.stopTicking();
             this.loading = true;
             try {
                 await this.requestJson(config.routes.base + '/' + this.sessionId + '/finish', {
-                    duration_minutes: Math.max(1, Number(this.finishForm.duration_minutes || 1)),
-                    focus_rating: this.mode === 'focus' ? Number(this.finishForm.focus_rating || 4) : null,
-                    notes: this.finishForm.notes || null
+                    duration_minutes: recordedMinutes,
+                    focus_rating: null,
+                    notes: null
                 });
-                this.stopTicking();
                 this.clearLocalElapsed();
                 window.location.href = config.routes.base;
             } catch (err) {
                 this.errorMsg = err.message;
                 this.loading = false;
+                if (wasRunning) this.startTicking();
             }
         },
 
